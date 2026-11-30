@@ -64,7 +64,7 @@ export function ProductCard({ card, variant = "grid", priority, sizes }: Props) 
   }
 
   return (
-    <article className="group relative flex flex-col border border-line/70 bg-white transition-all duration-500 ease-out hover:border-black/20 hover:shadow-[0_12px_28px_rgba(0,0,0,0.05)]">
+    <article className="group relative flex flex-col bg-white">
       {/* Image Framing with slow zoom and smooth secondary image crossfade */}
       <div className="relative aspect-[4/5] overflow-hidden bg-cream/70">
         <Link href={href} aria-label={card.name} className="absolute inset-0 z-[1]" tabIndex={-1} />
@@ -146,13 +146,13 @@ export function ProductCard({ card, variant = "grid", priority, sizes }: Props) 
       </div>
 
       {/* Product Card Details */}
-      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+      <div className="flex flex-1 flex-col pt-3.5 sm:pt-4 text-center">
         {card.categoryName && (
           <p className="mb-1 text-[10px] font-medium tracking-[0.2em] text-subtle uppercase">
             {card.categoryName}
           </p>
         )}
-        <h3 className="line-clamp-1 font-serif text-[15px] sm:text-[16px] font-normal tracking-[0.02em] text-ink transition-colors group-hover:text-subtle">
+        <h3 className="line-clamp-1 font-serif text-[16px] sm:text-[17px] font-normal tracking-[0.02em] text-ink transition-colors group-hover:text-subtle">
           <Link href={href}>
             {card.name}
           </Link>
@@ -165,9 +165,9 @@ export function ProductCard({ card, variant = "grid", priority, sizes }: Props) 
 
 function PriceRow({ card }: { card: Card }) {
   return (
-    <div className="mt-2.5 flex items-baseline justify-between gap-2 border-t border-line/50 pt-2.5">
-      <div className="flex flex-wrap items-baseline gap-1.5">
-        <p className="text-[15px] sm:text-[16px] font-semibold text-ink tracking-tight">
+    <div className="mt-1.5 flex items-baseline justify-center gap-2">
+      <div className="flex flex-wrap items-baseline justify-center gap-1.5">
+        <p className={cn("tracking-tight", card.price > 0 ? "text-[14px] sm:text-[15px] font-medium text-ink" : "text-[11px] uppercase tracking-[0.16em] text-subtle")}>
           <span className="sr-only">Sale price </span>
           {formatPrice(card.price)}
         </p>

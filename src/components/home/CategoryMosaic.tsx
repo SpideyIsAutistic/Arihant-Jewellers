@@ -33,13 +33,13 @@ export function CategoryMosaic({ tiles }: { tiles: CategoryTile[] }) {
                 sizes="(min-width:700px) 60vw, 100vw"
                 className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
               />
-              <div className="absolute inset-x-0 bottom-0 border-t border-line/50 bg-white/85 px-4 py-3.5 backdrop-blur-sm transition-colors group-hover:bg-white/95 sm:px-6 sm:py-4">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-5 pt-16 pb-5 sm:px-8 sm:pb-7">
                 {!!t.from && (
-                  <p className="text-[10px] sm:text-[11px] font-medium tracking-[0.2em] text-subtle uppercase">
+                  <p className="text-[10px] sm:text-[11px] font-medium tracking-[0.2em] text-white/75 uppercase">
                     Starting from {formatPriceShort(t.from)}
                   </p>
                 )}
-                <p className="font-serif text-[18px] sm:text-[22px] tracking-[0.06em] text-ink font-normal uppercase mt-0.5">
+                <p className="font-serif text-[20px] sm:text-[26px] tracking-[0.08em] text-white font-light uppercase mt-1">
                   {t.name}
                 </p>
               </div>

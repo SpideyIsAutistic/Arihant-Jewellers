@@ -136,11 +136,6 @@ function Home({ data }: { data: HomeData }) {
         </Section>
       )}
 
-      <Section>
-        <div className="page-width">
-          <TrustBar items={settings.trustBadges} />
-        </div>
-      </Section>
 
       {mosaic.length > 0 && (
         <Section title="Shop By Category" id="category-title">

@@ -2,6 +2,17 @@
   command = "npm run build"
   publish = "out"
 
+# Live domain: canonical links, sitemap, share images and schema all use it
+[build.environment]
+  NEXT_PUBLIC_SITE_URL = "https://arihant-jewellers.com"
+
+# Old Netlify address -> live domain (same page)
+[[redirects]]
+  from = "https://arihanttjewellers.netlify.app/*"
+  to = "https://arihant-jewellers.com/:splat"
+  status = 301
+  force = true
+
 # Book-a-visit page removed (enquiries go through WhatsApp/contact)
 [[redirects]]
   from = "/pages/book-appointment"

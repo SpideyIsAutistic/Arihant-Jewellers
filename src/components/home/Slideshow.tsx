@@ -1,5 +1,6 @@
 "use client";
 
+import { withVersion } from "@/lib/image-loader";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Img } from "@/components/ui/Img";
@@ -140,9 +141,9 @@ function SlideBody({
       {slide.mobileImage && priority && !slide.image.startsWith("media:") && !slide.mobileImage.startsWith("media:") ? (
         // First slide: one <picture> so the browser fetches only the version for this screen, at once and without the fade-in (fast LCP)
         <picture>
-          <source media="(min-width: 640px)" srcSet={slide.image} />
+          <source media="(min-width: 640px)" srcSet={withVersion(slide.image)} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={slide.mobileImage} alt={slide.title ?? ""} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover sm:object-[50%_30%]" />
+          <img src={withVersion(slide.mobileImage)} alt={slide.title ?? ""} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover sm:object-[50%_30%]" />
         </picture>
       ) : slide.mobileImage ? (
         <>

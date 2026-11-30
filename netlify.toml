@@ -82,7 +82,8 @@
 [[headers]]
   for = "/catalogue/*"
   [headers.values]
-    Cache-Control = "public, max-age=2592000"
+    # 1 day: photos can be replaced under the same name (pages also add ?v=, see src/lib/image-loader.ts)
+    Cache-Control = "public, max-age=86400"
 
 [[headers]]
   for = "/admin/*"

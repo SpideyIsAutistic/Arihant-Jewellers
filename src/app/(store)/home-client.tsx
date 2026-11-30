@@ -98,8 +98,7 @@ function Home({ data }: { data: HomeData }) {
   return (
     <>
       <h1 className="sr-only">Arihant Jewellers — gold, diamond and gemstone jewellery in Thane</h1>
-      {/* shortcut: Dhanteras slide drops out by date only after a rebuild/live load; fine while Netlify rebuilds on every push */}
-      <Slideshow slides={withPromoSlides(banners.hero.map(toSlide), Date.now())} priority />
+      <Slideshow slides={withPromoSlides(banners.hero.map(toSlide))} priority />
       <CategorySliderMenu />
       <PromoPopup />
 

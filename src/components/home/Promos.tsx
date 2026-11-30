@@ -17,20 +17,8 @@ const slide = (id: string, art: string, title: string, subtitle: string, ctaLabe
   align: "left",
 });
 
-const DHANTERAS_END = new Date("2026-11-07T00:00:00+05:30").getTime();
-
 /** Designed hero slides for the services, shown alongside the admin's hero banners. */
 export const PROMO_SLIDES = {
-  dhanteras: {
-    id: "promo-dhanteras",
-    title: null,
-    subtitle: null,
-    ctaLabel: null,
-    href: "/collections/catalogue",
-    image: "/promo/dhanteras-hero.webp",
-    mobileImage: "/promo/dhanteras-hero-m.webp",
-    align: "left" as const,
-  },
   rest: [
     slide("promo-rate", "gold-rate", "Priced at Today's Gold Rate", "Weight × today's rate + making + stones + GST, shown in full on every piece.", "See today's rate", "/gold-rate-today"),
     slide("promo-exchange", "gold-exchange", "What Is Your Old Gold Worth?", "Estimate it at today's rate and get a quote for exchange.", "Estimate value", "/gold-exchange"),
@@ -38,20 +26,20 @@ export const PROMO_SLIDES = {
   ],
 };
 
-/** Hero order: Dhanteras first until the festival, admin banners, then the service slides. */
-export function withPromoSlides(hero: Slide[], now: number) {
-  return [...(now < DHANTERAS_END ? [PROMO_SLIDES.dhanteras] : []), ...hero, ...PROMO_SLIDES.rest];
+/** Hero order: admin banners, then the service slides. */
+export function withPromoSlides(hero: Slide[]) {
+  return [...hero, ...PROMO_SLIDES.rest];
 }
 
 const POPUPS = [
   {
-    until: DHANTERAS_END,
-    art: "dhanteras",
-    eyebrow: "Dhanteras · Friday 6 November",
-    title: "Celebrate Dhanteras at Arihant",
-    text: "See festive gold, diamonds and silver idols in the showroom. Tell us what you like and we'll have it ready.",
-    cta: { label: "See Dhanteras picks", href: "/festive/dhanteras-diwali" },
-    alt: { label: "Today's gold rate", href: "/gold-rate-today" },
+    until: new Date("2027-03-01T00:00:00+05:30").getTime(),
+    art: "wedding",
+    eyebrow: "Wedding season",
+    title: "Shaadi Season at Arihant",
+    text: "Bridal sets, mangalsutras and gifts for the wedding season. Tell us the date and what you like, and we'll keep pieces ready for you to try.",
+    cta: { label: "See wedding picks", href: "/collections/wedding" },
+    alt: { label: "The Bridal Edit", href: "/collections/bridal" },
   },
   {
     until: Infinity,
@@ -95,53 +83,6 @@ export function PromoPopup() {
 
   if (!promo) return null;
   const close = () => setPromo(null);
-
-  if (promo.art === "dhanteras") {
-    return (
-      <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-5">
-        <div aria-hidden className="absolute inset-0 animate-fade-in bg-black/80 backdrop-blur-xs" onClick={close} />
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Arihant Jewellers Dhanteras - Bring Home Prosperity"
-          className="relative w-full max-w-[min(100%,calc(82vh*776/1276))] animate-fade-in-up overflow-hidden rounded-[16px] sm:max-w-[760px] border border-[#c5a366]/60 shadow-[0_16px_50px_rgba(0,0,0,0.7)]"
-        >
-          {/* Close button */}
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={close}
-            className="absolute top-3.5 right-3.5 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-[#f5d58d] hover:bg-black hover:text-white transition-all border border-[#c5a366]/40 cursor-pointer shadow-md"
-          >
-            <IconClose size={18} />
-          </button>
-
-          {/* Interactive banner link to /collections/catalogue */}
-          <Link href="/collections/catalogue" onClick={close} className="group block focus:outline-none">
-            {/* Desktop popup image */}
-            <div className="hidden sm:block aspect-[1692/1016] w-full bg-black relative">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/promo/dhanteras-popup-desktop.webp"
-                alt="Arihant Jewellers Dhanteras - Bring Home Prosperity - Explore Collection"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]"
-              />
-            </div>
-
-            {/* Mobile popup image */}
-            <div className="block sm:hidden aspect-[776/1276] w-full bg-black relative">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/promo/dhanteras-popup-mobile.webp"
-                alt="Arihant Jewellers Dhanteras - Bring Home Prosperity - Explore Collection"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]"
-              />
-            </div>
-          </Link>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">

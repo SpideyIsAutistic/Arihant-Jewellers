@@ -19,12 +19,12 @@ type SliderItem = {
 
 const SLIDER_ITEMS: SliderItem[] = [
   {
-    id: "dhanteras",
-    title: "Dhanteras",
-    subtitle: "Festive Picks",
-    href: "/festive/dhanteras-diwali",
-    image: "/promo/dhanteras-thumb.webp",
-    badge: "Festive",
+    id: "wedding",
+    title: "Wedding Season",
+    subtitle: "Bridal & Gifting",
+    href: "/collections/wedding",
+    image: "/catalogue/gold-bridal-choker-1.webp",
+    badge: "New",
   },
   {
     id: "catalogue",

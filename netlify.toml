@@ -9,6 +9,22 @@
 # TODO once arihant-jewellers.com is in Firebase Auth → Authorized domains, add a 301 from
 # https://arihanttjewellers.netlify.app/* to https://arihant-jewellers.com/:splat (sign-in breaks before that)
 
+# Seasonal Dhanteras pages retired after the festival
+[[redirects]]
+  from = "/festive/*"
+  to = "/collections/wedding"
+  status = 301
+
+[[redirects]]
+  from = "/hi/dhanteras"
+  to = "/hi/gold-rate-today"
+  status = 301
+
+[[redirects]]
+  from = "/mr/dhanteras"
+  to = "/mr/gold-rate-today"
+  status = 301
+
 # Book-a-visit page removed (enquiries go through WhatsApp/contact)
 [[redirects]]
   from = "/pages/book-appointment"

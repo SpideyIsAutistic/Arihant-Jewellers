@@ -6,12 +6,8 @@
 [build.environment]
   NEXT_PUBLIC_SITE_URL = "https://arihant-jewellers.com"
 
-# Old Netlify address -> live domain (same page)
-[[redirects]]
-  from = "https://arihanttjewellers.netlify.app/*"
-  to = "https://arihant-jewellers.com/:splat"
-  status = 301
-  force = true
+# TODO once arihant-jewellers.com is in Firebase Auth → Authorized domains, add a 301 from
+# https://arihanttjewellers.netlify.app/* to https://arihant-jewellers.com/:splat (sign-in breaks before that)
 
 # Book-a-visit page removed (enquiries go through WhatsApp/contact)
 [[redirects]]

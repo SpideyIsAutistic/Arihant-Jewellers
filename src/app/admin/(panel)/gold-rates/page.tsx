@@ -31,7 +31,7 @@ export default function GoldRatesAdminPage() {
         action={
           <ActionForm action={syncLiveBullionRatesAction}>
             <SubmitButton className="btn-outline px-4 py-2 text-[13px]">
-              ↻ Sync Bullion Market Rate
+              ↻ Auto-update from market
             </SubmitButton>
           </ActionForm>
         }
@@ -85,7 +85,12 @@ export default function GoldRatesAdminPage() {
             </span>
             <span>
               Status: <strong>{rates.enabled ? "Dynamic Pricing Active" : "Dynamic Pricing Paused"}</strong> • Source:{" "}
-              <span className="capitalize">{rates.source || "market"}</span> • Last synced: {formattedDate}
+              {rates.source === "auto" ? (
+                <strong>Auto — follows the live market for every visitor</strong>
+              ) : (
+                <span className="capitalize">{rates.source || "market"} (fixed until you press “Auto-update from market”)</span>
+              )}{" "}
+              • Last saved: {formattedDate}
             </span>
           </div>
           <span className="text-body2 font-medium">
@@ -97,7 +102,7 @@ export default function GoldRatesAdminPage() {
       <ActionForm action={saveGoldRatesAction} className="space-y-6">
         <Card title="Current Live Bullion Rates (₹ / gram)">
           <p className="mb-4 text-[13px] text-subtle">
-            These rates are displayed to customers on the site header, live rates modal, and are used to dynamically calculate selling prices.
+            These rates are displayed to customers on the site header, live rates modal, and are used to dynamically calculate selling prices. Saving them here fixes the rates (turns auto-update off) until you press “Auto-update from market” again.
           </p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Field

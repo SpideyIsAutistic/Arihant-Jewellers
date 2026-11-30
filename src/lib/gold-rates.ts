@@ -14,7 +14,7 @@ export type MetalRates = {
   benchmark14k: number;
   benchmarkSilver: number;
   enabled: boolean; // Whether live dynamic pricing is enabled
-  source?: "market" | "manual" | "google";
+  source?: "auto" | "market" | "manual" | "google";
 };
 
 /** Current live market rates sourced from Google Finance (₹/g) */
@@ -40,12 +40,59 @@ export const ratesAgeHours = (r: Pick<MetalRates, "lastUpdated">) => (r.lastUpda
 
 /** Retrieve current metal rates, with fallback to defaults */
 export async function getMetalRates(fresh = false): Promise<MetalRates> {
+  let stored = DEFAULT_METAL_RATES;
   try {
     const site = await loadSite(fresh);
-    return { ...DEFAULT_METAL_RATES, ...(site.metalRates ?? {}) };
-  } catch {
-    return DEFAULT_METAL_RATES;
-  }
+    stored = { ...DEFAULT_METAL_RATES, ...(site.metalRates ?? {}) };
+  } catch {}
+  // "auto": follow the live market in every visitor's browser; the stored figures are the fallback.
+  if (stored.source !== "auto" || typeof window === "undefined") return stored;
+  const live = await liveMarketRates().catch(() => null);
+  return live ? { ...stored, ...live } : stored;
+}
+
+/** Retail premium over international spot (import duty, cess, local premium), calibrated
+ *  against Mumbai retail rates on 30 Nov 2026: 24K ₹12,785/g, silver ₹175/g. */
+export const GOLD_PREMIUM = 1.168;
+export const SILVER_PREMIUM = 1.35;
+const OZ = 31.1034768;
+const LIVE_KEY = "aj:live-rates";
+
+/** Today's ₹/g rates from the international gold/silver price and USD→INR (CORS-enabled public APIs).
+ *  Cached for 30 minutes per browser so the feeds aren't hit on every page. */
+export async function liveMarketRates(): Promise<Partial<MetalRates>> {
+  try {
+    const c = JSON.parse(sessionStorage.getItem(LIVE_KEY) || "null");
+    if (c && Date.now() - c.at < 30 * 60_000) return c.rates;
+  } catch {}
+  const get = async (url: string) => {
+    const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    if (!r.ok) throw new Error(url);
+    return r.json();
+  };
+  const [gold, silver, fx] = await Promise.allSettled([
+    get("https://api.gold-api.com/price/XAU"),
+    get("https://api.gold-api.com/price/XAG"),
+    get("https://open.er-api.com/v6/latest/USD"),
+  ]);
+  if (gold.status !== "fulfilled" || fx.status !== "fulfilled") throw new Error("Could not reach the market-rate services. Try again or enter rates manually.");
+  const usdPerOz = Number(gold.value.price);
+  const usdInr = Number(fx.value.rates?.INR);
+  if (!usdPerOz || !usdInr) throw new Error("Market-rate services returned no data.");
+  const gold24k = Math.round(((usdPerOz * usdInr) / OZ) * GOLD_PREMIUM);
+  const silverUsd = silver.status === "fulfilled" ? Number(silver.value.price) : 0;
+  const rates: Partial<MetalRates> = {
+    gold24k,
+    gold22k: Math.round(gold24k * 0.916),
+    gold18k: Math.round(gold24k * 0.75),
+    gold14k: Math.round(gold24k * 0.585),
+    ...(silverUsd ? { silver: Math.round(((silverUsd * usdInr) / OZ) * SILVER_PREMIUM) } : {}),
+    lastUpdated: new Date(Math.min(Date.now(), Date.parse(gold.value.updatedAt) || Date.now())).toISOString(),
+  };
+  try {
+    sessionStorage.setItem(LIVE_KEY, JSON.stringify({ at: Date.now(), rates }));
+  } catch {}
+  return rates;
 }
 
 /** Save metal rates (admin) */
@@ -232,36 +279,11 @@ export function getProductPriceBreakup(
   };
 }
 
-/**
- * Fetches live gold (USD/oz) and USD→INR from public CORS-enabled APIs, derives ₹/g for each karat
- * and saves them. Runs in the admin's browser (the site has no server).
- */
+/** Admin "auto" button: switch the store to live market rates (and save today's figures as the fallback). */
 export async function fetchLiveMarketRates(): Promise<MetalRates> {
-  const current = await getMetalRates(true);
-  const json = async (url: string) => {
-    const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
-    if (!r.ok) throw new Error(url);
-    return r.json();
-  };
-  const [gold, silver, fx] = await Promise.allSettled([
-    json("https://api.gold-api.com/price/XAU"),
-    json("https://api.gold-api.com/price/XAG"),
-    json("https://open.er-api.com/v6/latest/USD"),
-  ]);
-  if (gold.status !== "fulfilled" || fx.status !== "fulfilled") throw new Error("Could not reach the market-rate services. Try again or enter rates manually.");
-  const usdPerOz = Number(gold.value.price);
-  const usdInr = Number(fx.value.rates?.INR);
-  if (!usdPerOz || !usdInr) throw new Error("Market-rate services returned no data.");
-  // Troy oz → g, plus ~15% Indian import duty & cess to approximate retail bullion rates
-  const gold24k = Math.round(((usdPerOz * usdInr) / 31.1034768) * 1.15);
-  const silverUsd = silver.status === "fulfilled" ? Number(silver.value.price) : 0;
-  return saveMetalRates({
-    ...current,
-    gold24k,
-    gold22k: Math.round(gold24k * (22 / 24)),
-    gold18k: Math.round(gold24k * (18 / 24)),
-    gold14k: Math.round(gold24k * (14 / 24)),
-    silver: silverUsd ? Math.round(((silverUsd * usdInr) / 31.1034768) * 1.15) : current.silver,
-    source: "market",
-  });
+  try {
+    sessionStorage.removeItem(LIVE_KEY);
+  } catch {}
+  const live = await liveMarketRates();
+  return saveMetalRates({ ...live, source: "auto" });
 }

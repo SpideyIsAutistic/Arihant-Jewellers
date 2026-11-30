@@ -33,6 +33,21 @@ try {
     if (doc === "catalog" && !Array.isArray(data.products)) throw new Error("site/catalog has no products");
     fs.writeFileSync(path.join(out, `${doc}.json`), JSON.stringify(data));
   }
+  // Rates on "auto" follow the market: bake today's figures into the pre-built pages (same formula as src/lib/gold-rates.ts).
+  const contentPath = path.join(out, "content.json");
+  const content = JSON.parse(fs.readFileSync(contentPath, "utf8"));
+  if (content.metalRates?.source === "auto") {
+    try {
+      const get = async (u) => (await fetch(u, { signal: AbortSignal.timeout(8000) })).json();
+      const [g, s, fx] = await Promise.all([get("https://api.gold-api.com/price/XAU"), get("https://api.gold-api.com/price/XAG"), get("https://open.er-api.com/v6/latest/USD")]);
+      const perG = (usd, k) => Math.round(((usd * fx.rates.INR) / 31.1034768) * k);
+      const g24 = perG(g.price, 1.168);
+      Object.assign(content.metalRates, { gold24k: g24, gold22k: Math.round(g24 * 0.916), gold18k: Math.round(g24 * 0.75), gold14k: Math.round(g24 * 0.585), silver: perG(s.price, 1.35), lastUpdated: new Date().toISOString() });
+      fs.writeFileSync(contentPath, JSON.stringify(content));
+    } catch (e) {
+      console.warn(`pull-live: live rates unavailable (${e.message}); using the saved ones.`);
+    }
+  }
   const n = JSON.parse(fs.readFileSync(path.join(out, "catalog.json"), "utf8")).products.length;
   console.log(`pull-live: ${n} products from the live store`);
 } catch (e) {

@@ -610,6 +610,6 @@ export async function saveGoldRatesAction(_: FormState, form: FormData): Promise
 export async function syncLiveBullionRatesAction(): Promise<FormState> {
   return guard(async () => {
     await fetchLiveMarketRates();
-    return done("Market bullion rates refreshed and synced.");
+    return done("Auto-update is on: rates now follow the live market.");
   });
 }
